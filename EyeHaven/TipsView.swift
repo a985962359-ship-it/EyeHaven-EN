@@ -119,6 +119,21 @@ struct TipsView: View {
             }
             .padding(.bottom, 2)
 
+            NavigationLink {
+                WordPartCombatHubView()
+            } label: {
+                bookCard(
+                    badge: "Play",
+                    title: "Word Combat",
+                    meta: "Free play · ages ~3–7",
+                    line: "Word-part battles and story-quiz fights from our picture books.",
+                    coverImage: nil,
+                    coverTitle: nil
+                )
+            }
+            .buttonStyle(ShelfCardButtonStyle())
+            .accessibilityHint("Open Word Combat games")
+
             if catalog.isRefreshing {
                 Label(AppL10n.t("正在更新内容目录…", "Updating catalog…"), systemImage: "arrow.triangle.2.circlepath")
                     .font(.caption.weight(.semibold))
