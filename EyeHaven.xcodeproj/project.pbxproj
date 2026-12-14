@@ -47,6 +47,8 @@
 		A10000000000000000000096 /* BedtimeContentCatalog.en.json in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000097 /* BedtimeContentCatalog.en.json */; };
 		A10000000000000000000099 /* ComicTapSentenceSpeak.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000098 /* ComicTapSentenceSpeak.swift */; };
 		A1000000000000000000009B /* ComicBubbleWords.en.json in Resources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000009A /* ComicBubbleWords.en.json */; };
+		A100000000000000000000C0 /* WordPartCombatContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000C1 /* WordPartCombatContent.swift */; };
+		A100000000000000000000C2 /* WordPartCombatGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000C3 /* WordPartCombatGameView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -92,6 +94,8 @@
 		A10000000000000000000097 /* BedtimeContentCatalog.en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = BedtimeContentCatalog.en.json; sourceTree = "<group>"; };
 		A10000000000000000000098 /* ComicTapSentenceSpeak.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComicTapSentenceSpeak.swift; sourceTree = "<group>"; };
 		A1000000000000000000009A /* ComicBubbleWords.en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = ComicBubbleWords.en.json; sourceTree = "<group>"; };
+		A100000000000000000000C1 /* WordPartCombatContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordPartCombatContent.swift; sourceTree = "<group>"; };
+		A100000000000000000000C3 /* WordPartCombatGameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordPartCombatGameView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -153,6 +157,8 @@
 				A10000000000000000000091 /* ComicImageCache.swift */,
 				A10000000000000000000098 /* ComicTapSentenceSpeak.swift */,
 				A1000000000000000000009A /* ComicBubbleWords.en.json */,
+				A100000000000000000000C1 /* WordPartCombatContent.swift */,
+				A100000000000000000000C3 /* WordPartCombatGameView.swift */,
 				A1000000000000000000006E /* Products.storekit */,
 				A10000000000000000000047 /* BedtimeAudioBundle */,
 				A10000000000000000000049 /* BedtimeComics */,
@@ -278,6 +284,8 @@
 				A10000000000000000000094 /* ParentalGateView.swift in Sources */,
 				A10000000000000000000090 /* ComicImageCache.swift in Sources */,
 				A10000000000000000000099 /* ComicTapSentenceSpeak.swift in Sources */,
+				A100000000000000000000C0 /* WordPartCombatContent.swift in Sources */,
+				A100000000000000000000C2 /* WordPartCombatGameView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
