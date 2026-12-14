@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// 故事书架。不要在这里引用 RestSession、RestStoryPlayer 或发通知。
+/// 故事书架。可只读 RestSession.phase 做护眼提醒；禁止改计时/休息/锁屏；不要引用 RestStoryPlayer 或发通知。
 struct TipsView: View {
     @Environment(BedtimeCatalogStore.self) private var catalog
     @Environment(MembershipStore.self) private var membership
@@ -483,6 +483,9 @@ private struct CatalogStoryBrowser: View {
     @Binding var previewStory: BedtimeStory?
 
     @Environment(MembershipStore.self) private var membership
+    @Environment(RestSession.self) private var session
+    @Environment(ParentSettings.self) private var settings
+    @Environment(\.scenePhase) private var scenePhase
     @State private var audio = BedtimeAudioPlayer.shared
     @State private var comicPage = 0
 
@@ -614,6 +617,12 @@ private struct CatalogStoryBrowser: View {
     @ViewBuilder
     private var catalogComicPreview: some View {
         let urls = previewStory.map { BedtimeComics.panelURLs(for: $0.id) } ?? []
+        let onComicPage = !urls.isEmpty && comicPage < urls.count
+        let watchEnabled =
+            settings.requireDistanceCheck
+            && session.phase == .working
+            && scenePhase == .active
+            && onComicPage
         VStack(spacing: 10) {
             if let story = previewStory {
                 Text(story.title)
@@ -638,9 +647,7 @@ private struct CatalogStoryBrowser: View {
                         .foregroundStyle(Palette.gold)
                 } else {
                     // 漫画格：左右翻格；正文页：上下只滚文章（换篇用左边目录）
-                    let textPage = urls.count
                     let pageCount = urls.count + 1
-                    let onComicPage = comicPage < textPage
                     comicAndTextPager(
                         story: story,
                         urls: urls,
@@ -677,6 +684,7 @@ private struct CatalogStoryBrowser: View {
                 .fill(Palette.foam.opacity(0.94))
                 .shadow(color: Palette.pine.opacity(0.08), radius: 10, y: 3)
         )
+        .comicDistanceWatch(enabled: watchEnabled, thresholdCm: settings.minimumDistanceCm)
     }
 
     /// 漫画 + 正文翻页；换篇请点左边目录，这里不做上下滑换篇。
@@ -932,6 +940,9 @@ private func catalogRow(
 struct BedtimeStoryPage: View {
     var story: BedtimeStory
     @Environment(MembershipStore.self) private var membership
+    @Environment(RestSession.self) private var session
+    @Environment(ParentSettings.self) private var settings
+    @Environment(\.scenePhase) private var scenePhase
     @State private var audio = BedtimeAudioPlayer.shared
     @State private var comicPage = 0
     /// 点下一首/上一首后，页面跟着换成那一篇内容
@@ -952,6 +963,13 @@ struct BedtimeStoryPage: View {
 
     private var comicURLs: [URL] {
         BedtimeComics.panelURLs(for: displayedStory.id)
+    }
+
+    private var comicWatchEnabled: Bool {
+        settings.requireDistanceCheck
+            && session.phase == .working
+            && scenePhase == .active
+            && !comicURLs.isEmpty
     }
 
     static func playQueue(for story: BedtimeStory) -> [BedtimeStory] {
@@ -1022,6 +1040,7 @@ struct BedtimeStoryPage: View {
         .background(Palette.foam.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
         .id(displayedStory.id)
+        .comicDistanceWatch(enabled: comicWatchEnabled, thresholdCm: settings.minimumDistanceCm)
         .onChange(of: story.id) { _, _ in
             displayedStory = story
             comicPage = 0

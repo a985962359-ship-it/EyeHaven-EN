@@ -26,6 +26,7 @@
 		A10000000000000000000019 /* ParentSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000029 /* ParentSettingsView.swift */; };
 		A1000000000000000000001A /* DistanceChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000002A /* DistanceChecker.swift */; };
 		A1000000000000000000001B /* DistanceGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000002B /* DistanceGateView.swift */; };
+		A100000000000000000000B1 /* ComicDistanceWatch.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000B0 /* ComicDistanceWatch.swift */; };
 		A1000000000000000000001C /* DailyReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000002C /* DailyReport.swift */; };
 		A1000000000000000000001D /* ParentNotifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000002D /* ParentNotifier.swift */; };
 		A1000000000000000000001E /* ParentReportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000002E /* ParentReportView.swift */; };
@@ -62,6 +63,7 @@
 		A10000000000000000000029 /* ParentSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParentSettingsView.swift; sourceTree = "<group>"; };
 		A1000000000000000000002A /* DistanceChecker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DistanceChecker.swift; sourceTree = "<group>"; };
 		A1000000000000000000002B /* DistanceGateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DistanceGateView.swift; sourceTree = "<group>"; };
+		A100000000000000000000B0 /* ComicDistanceWatch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComicDistanceWatch.swift; sourceTree = "<group>"; };
 		A1000000000000000000002C /* DailyReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyReport.swift; sourceTree = "<group>"; };
 		A1000000000000000000002D /* ParentNotifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParentNotifier.swift; sourceTree = "<group>"; };
 		A1000000000000000000002E /* ParentReportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParentReportView.swift; sourceTree = "<group>"; };
@@ -125,6 +127,7 @@
 				A10000000000000000000029 /* ParentSettingsView.swift */,
 				A1000000000000000000002A /* DistanceChecker.swift */,
 				A1000000000000000000002B /* DistanceGateView.swift */,
+				A100000000000000000000B0 /* ComicDistanceWatch.swift */,
 				A1000000000000000000002C /* DailyReport.swift */,
 				A1000000000000000000002D /* ParentNotifier.swift */,
 				A1000000000000000000002E /* ParentReportView.swift */,
@@ -254,6 +257,7 @@
 				A10000000000000000000019 /* ParentSettingsView.swift in Sources */,
 				A1000000000000000000001A /* DistanceChecker.swift in Sources */,
 				A1000000000000000000001B /* DistanceGateView.swift in Sources */,
+				A100000000000000000000B1 /* ComicDistanceWatch.swift in Sources */,
 				A1000000000000000000001C /* DailyReport.swift in Sources */,
 				A1000000000000000000001D /* ParentNotifier.swift in Sources */,
 				A1000000000000000000001E /* ParentReportView.swift in Sources */,
