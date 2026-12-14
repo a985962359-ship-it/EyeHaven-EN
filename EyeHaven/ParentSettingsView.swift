@@ -160,8 +160,8 @@ struct ParentSettingsForm: View {
                         ))
                     }
                     Text(AppL10n.t(
-                        "打开后：每次点「开始使用」会开前置摄像头测一次距离，测完立刻关掉。测不过时，把上面开关关掉即可。",
-                        "When on: Start opens the front camera once, then turns it off. If it fails, turn this switch off."
+                        "打开后：点「开始使用」会全屏测一次距离；之后在漫画页看书时，大约每 10 分钟静默再测一次，过近才轻提醒，不进测距画面。测不过时，把上面开关关掉即可。",
+                        "When on: Start does one full-screen check. While reading comics, it silently rechecks about every 10 minutes and only nudges if too close—no distance screen. If it fails, turn this switch off."
                     ))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
