@@ -12,7 +12,7 @@ enum CombatGameMode: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .wordParts: return "Word Parts"
-        case .quiz: return "Story Quiz"
+        case .quiz: return "Cat Quiz (Test)"
         }
     }
 
@@ -21,14 +21,14 @@ enum CombatGameMode: String, CaseIterable, Identifiable {
         case .wordParts:
             return "Catch a word piece. Fire the matching piece back."
         case .quiz:
-            return "A cute pet asks a story fact. Pick the right answer."
+            return "Curious Cat fires a question shell. Pick once in 10 seconds — bounce it back to win."
         }
     }
 
     var symbol: String {
         switch self {
         case .wordParts: return "textformat.abc"
-        case .quiz: return "bubble.left.and.bubble.right.fill"
+        case .quiz: return "cat.fill"
         }
     }
 }

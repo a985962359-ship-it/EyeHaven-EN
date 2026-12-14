@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Play hub + shared combat arena for Word Parts and Story Quiz.
+/// Play hub + shared combat arena for Word Parts and Cat Quiz (test).
 /// Free learning play only — does not touch RestSession / timer / lock.
 
 struct WordPartCombatHubView: View {
@@ -105,7 +105,7 @@ struct WordPartCombatHubView: View {
 @MainActor
 private final class CombatArenaModel: ObservableObject {
     let mode: CombatGameMode
-    let maxHP = 5
+    let maxHP: Int
 
     @Published var playerHP: Int
     @Published var foeHP: Int
@@ -121,11 +121,19 @@ private final class CombatArenaModel: ObservableObject {
     @Published var hitFoe = false
     @Published var roundFinished = false
     @Published var didWin: Bool?
+    /// 0 = at cat/foe, 1 = at player. Quiz shell travels 0→1 over 10s; correct answer bounces 1→0.
+    @Published var shellProgress: CGFloat = 0
+    @Published var secondsLeft: Int = 10
 
     private var usedWordIDs = Set<String>()
     private var usedQuizIDs = Set<String>()
     private var currentWord: WordPartEntry?
     private var currentQuiz: QuizEntry?
+    private var shellTask: Task<Void, Never>?
+    private var resolveTask: Task<Void, Never>?
+
+    static let quizTravelSeconds: TimeInterval = 10
+    static let quizBounceSeconds: TimeInterval = 0.85
 
     enum Phase {
         case idle
@@ -136,25 +144,40 @@ private final class CombatArenaModel: ObservableObject {
 
     init(mode: CombatGameMode) {
         self.mode = mode
-        playerHP = 5
-        foeHP = 5
+        let hp = mode == .quiz ? 1 : 5
+        maxHP = hp
+        playerHP = hp
+        foeHP = hp
     }
 
     func start() {
+        cancelTimers()
         playerHP = maxHP
         foeHP = maxHP
         usedWordIDs.removeAll()
         usedQuizIDs.removeAll()
         didWin = nil
         roundFinished = false
+        showExplosion = false
+        hitPlayer = false
+        hitFoe = false
+        shellProgress = 0
+        secondsLeft = Int(Self.quizTravelSeconds)
         nextRound()
     }
 
+    func stop() {
+        cancelTimers()
+        phase = .idle
+    }
+
     func nextRound() {
+        cancelTimers()
         showExplosion = false
         hitPlayer = false
         hitFoe = false
         mergeWord = ""
+        shellProgress = 0
         guard playerHP > 0, foeHP > 0 else {
             finishMatch()
             return
@@ -210,50 +233,150 @@ private final class CombatArenaModel: ObservableObject {
         choices = entry.shuffledChoices()
         mergeWord = entry.answer
         sourceLine = "From: \(entry.storyTitle)"
-        statusLine = "Pet asks a story fact. Pick the answer!"
+        statusLine = "Curious Cat asks — pick once before the shell lands!"
+        secondsLeft = Int(Self.quizTravelSeconds)
+        shellProgress = 0
         phase = .awaitingChoice
+        startShellTravel()
+    }
+
+    private func startShellTravel() {
+        shellTask?.cancel()
+        let total = Self.quizTravelSeconds
+        shellTask = Task { @MainActor [weak self] in
+            guard let self else { return }
+            let started = Date()
+            while !Task.isCancelled {
+                let elapsed = Date().timeIntervalSince(started)
+                let t = min(1, elapsed / total)
+                self.shellProgress = CGFloat(t)
+                self.secondsLeft = max(0, Int(ceil(total - elapsed)))
+                if t >= 1 {
+                    if self.phase == .awaitingChoice {
+                        self.resolveTimeoutHit()
+                    }
+                    return
+                }
+                try? await Task.sleep(nanoseconds: 50_000_000)
+            }
+        }
     }
 
     func choose(_ choice: String) {
         guard phase == .awaitingChoice else { return }
         phase = .resolving
+        shellTask?.cancel()
+        shellTask = nil
+
         let correct = choice == correctChoice
 
+        if mode == .quiz {
+            if correct {
+                statusLine = "Right! The answer bounces the shell back!"
+                bounceShellThenBoom()
+            } else {
+                statusLine = "The question hit you."
+                hitPlayer = true
+                playerHP = 0
+                resolveTask?.cancel()
+                resolveTask = Task { @MainActor [weak self] in
+                    try? await Task.sleep(nanoseconds: 700_000_000)
+                    self?.finishMatch()
+                }
+            }
+            return
+        }
+
+        // Word Parts — multi-round HP
         if correct {
-            statusLine = mode == .wordParts
-                ? "Word fused — boom!"
-                : "Right! Counter hit!"
+            statusLine = "Word fused — boom!"
             showExplosion = true
             hitFoe = true
             foeHP = max(0, foeHP - 1)
         } else {
-            statusLine = mode == .wordParts
-                ? "Miss — the piece hits you."
-                : "Oops — the question hits you."
+            statusLine = "Miss — the piece hits you."
             hitPlayer = true
             playerHP = max(0, playerHP - 1)
         }
 
-        Task { @MainActor in
+        resolveTask?.cancel()
+        resolveTask = Task { @MainActor [weak self] in
+            guard let self else { return }
             try? await Task.sleep(nanoseconds: 900_000_000)
-            showExplosion = false
-            hitPlayer = false
-            hitFoe = false
-            if playerHP == 0 || foeHP == 0 {
-                finishMatch()
+            self.showExplosion = false
+            self.hitPlayer = false
+            self.hitFoe = false
+            if self.playerHP == 0 || self.foeHP == 0 {
+                self.finishMatch()
             } else {
                 try? await Task.sleep(nanoseconds: 350_000_000)
-                nextRound()
+                self.nextRound()
             }
         }
     }
 
+    private func bounceShellThenBoom() {
+        resolveTask?.cancel()
+        let from = shellProgress
+        resolveTask = Task { @MainActor [weak self] in
+            guard let self else { return }
+            let bounce = Self.quizBounceSeconds
+            let started = Date()
+            while !Task.isCancelled {
+                let elapsed = Date().timeIntervalSince(started)
+                let t = min(1, elapsed / bounce)
+                // Ease back toward the cat (progress → 0).
+                self.shellProgress = from * CGFloat(1 - t)
+                if t >= 1 { break }
+                try? await Task.sleep(nanoseconds: 30_000_000)
+            }
+            self.shellProgress = 0
+            self.showExplosion = true
+            self.hitFoe = true
+            self.foeHP = 0
+            self.statusLine = "Boom! You win!"
+            try? await Task.sleep(nanoseconds: 900_000_000)
+            self.finishMatch()
+        }
+    }
+
+    private func resolveTimeoutHit() {
+        phase = .resolving
+        shellProgress = 1
+        secondsLeft = 0
+        statusLine = "Too slow — the question hit you."
+        hitPlayer = true
+        playerHP = 0
+        resolveTask?.cancel()
+        resolveTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 700_000_000)
+            self?.finishMatch()
+        }
+    }
+
     private func finishMatch() {
+        cancelTimers()
         phase = .finished
         roundFinished = true
         let win = foeHP == 0 && playerHP > 0
         didWin = win
-        statusLine = win ? "You win! Soft high-five." : "Pet wins this round. Try again!"
+        if mode == .quiz {
+            statusLine = win ? "You win! Soft high-five." : "Curious Cat wins this round. Try again!"
+        } else {
+            statusLine = win ? "You win! Soft high-five." : "Foe wins this round. Try again!"
+        }
+    }
+
+    private func cancelTimers() {
+        shellTask?.cancel()
+        shellTask = nil
+        resolveTask?.cancel()
+        resolveTask = nil
+    }
+
+    deinit {
+        shellTask?.cancel()
+        resolveTask?.cancel()
     }
 }
 
@@ -272,7 +395,11 @@ struct WordPartCombatArenaView: View {
             arenaBackground
             VStack(spacing: 0) {
                 topBar
-                hpBars
+                if mode == .wordParts {
+                    hpBars
+                } else {
+                    quizTimerChip
+                }
                 battleStage
                     .frame(maxHeight: .infinity)
                 statusBlock
@@ -288,6 +415,7 @@ struct WordPartCombatArenaView: View {
         .navigationBarBackButtonHidden(true)
         .toolbar(.hidden, for: .navigationBar)
         .onAppear { model.start() }
+        .onDisappear { model.stop() }
     }
 
     private var arenaBackground: some View {
@@ -325,10 +453,29 @@ struct WordPartCombatArenaView: View {
 
     private var hpBars: some View {
         VStack(spacing: 10) {
-            hpRow(title: mode == .quiz ? "Pet" : "Foe", value: model.foeHP, tint: Color.orange.opacity(0.85))
+            hpRow(title: "Foe", value: model.foeHP, tint: Color.orange.opacity(0.85))
             hpRow(title: "You", value: model.playerHP, tint: Palette.moss)
         }
         .padding(.bottom, 6)
+    }
+
+    private var quizTimerChip: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "timer")
+                .font(.caption.weight(.bold))
+            Text(model.phase == .awaitingChoice ? "\(model.secondsLeft)s" : "—")
+                .font(.subheadline.weight(.heavy))
+                .monospacedDigit()
+            Text("until impact")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(Palette.pine.opacity(0.7))
+        }
+        .foregroundStyle(Palette.pine)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .background(Capsule().fill(Color.white.opacity(0.88)))
+        .padding(.bottom, 8)
+        .accessibilityLabel("\(model.secondsLeft) seconds until impact")
     }
 
     private func hpRow(title: String, value: Int, tint: Color) -> some View {
@@ -357,26 +504,59 @@ struct WordPartCombatArenaView: View {
                             .strokeBorder(Palette.sage.opacity(0.28), lineWidth: 1)
                     )
 
-                VStack(spacing: 18) {
-                    foeAvatar
-                        .scaleEffect(model.hitFoe ? 0.86 : 1)
-                        .animation(.spring(response: 0.28, dampingFraction: 0.55), value: model.hitFoe)
-
-                    attackProjectile(width: geo.size.width)
-
-                    playerAvatar
-                        .scaleEffect(model.hitPlayer ? 0.86 : 1)
-                        .animation(.spring(response: 0.28, dampingFraction: 0.55), value: model.hitPlayer)
+                if mode == .quiz {
+                    quizBattleLayout(size: geo.size)
+                } else {
+                    wordBattleLayout(width: geo.size.width)
                 }
-                .padding(18)
 
                 if model.showExplosion {
                     explosionBurst
+                        .position(x: geo.size.width / 2, y: mode == .quiz ? 78 : geo.size.height * 0.42)
                         .transition(.scale.combined(with: .opacity))
                 }
             }
         }
         .padding(.vertical, 8)
+    }
+
+    private func wordBattleLayout(width: CGFloat) -> some View {
+        VStack(spacing: 18) {
+            foeAvatar
+                .scaleEffect(model.hitFoe ? 0.86 : 1)
+                .animation(.spring(response: 0.28, dampingFraction: 0.55), value: model.hitFoe)
+
+            wordPartProjectile(width: width)
+
+            playerAvatar
+                .scaleEffect(model.hitPlayer ? 0.86 : 1)
+                .animation(.spring(response: 0.28, dampingFraction: 0.55), value: model.hitPlayer)
+        }
+        .padding(18)
+    }
+
+    private func quizBattleLayout(size: CGSize) -> some View {
+        let topY: CGFloat = 78
+        let bottomY = size.height - 78
+        let shellY = topY + (bottomY - topY) * model.shellProgress
+
+        return ZStack {
+            foeAvatar
+                .scaleEffect(model.hitFoe ? 0.86 : 1)
+                .animation(.spring(response: 0.28, dampingFraction: 0.55), value: model.hitFoe)
+                .position(x: size.width / 2, y: topY)
+
+            playerAvatar
+                .scaleEffect(model.hitPlayer ? 0.86 : 1)
+                .animation(.spring(response: 0.28, dampingFraction: 0.55), value: model.hitPlayer)
+                .position(x: size.width / 2, y: bottomY)
+
+            if model.phase == .awaitingChoice || model.phase == .resolving {
+                quizShell(width: size.width)
+                    .position(x: size.width / 2, y: shellY)
+                    .animation(nil, value: model.shellProgress)
+            }
+        }
     }
 
     private var foeAvatar: some View {
@@ -392,13 +572,13 @@ struct WordPartCombatArenaView: View {
                         )
                     )
                     .frame(width: 92, height: 92)
-                Image(systemName: mode == .quiz ? "hare.fill" : "burst.fill")
+                Image(systemName: mode == .quiz ? "cat.fill" : "burst.fill")
                     .font(.system(size: 36, weight: .bold))
                     .foregroundStyle(mode == .quiz ? Color.orange : Palette.moss)
                     .accessibilityHidden(true)
             }
-            .accessibilityLabel(mode == .quiz ? "Story Pet" : "Word Foe")
-            Text(mode == .quiz ? "Story Pet" : "Word Foe")
+            .accessibilityLabel(mode == .quiz ? "Curious Cat" : "Word Foe")
+            Text(mode == .quiz ? "Curious Cat" : "Word Foe")
                 .font(.caption.weight(.bold))
                 .foregroundStyle(Palette.pine.opacity(0.8))
         }
@@ -418,39 +598,41 @@ struct WordPartCombatArenaView: View {
     }
 
     @ViewBuilder
-    private func attackProjectile(width: CGFloat) -> some View {
+    private func wordPartProjectile(width: CGFloat) -> some View {
         if model.phase == .awaitingChoice || model.phase == .resolving {
-            Group {
-                if mode == .wordParts {
-                    Text(model.attackLabel)
-                        .font(.title.weight(.heavy))
-                        .foregroundStyle(Palette.dusk)
-                        .padding(.horizontal, 18)
-                        .padding(.vertical, 12)
-                        .background(
-                            Capsule(style: .continuous)
-                                .fill(Color.white.opacity(0.92))
-                                .shadow(color: Palette.pine.opacity(0.15), radius: 8, y: 3)
-                        )
-                } else {
-                    Text(model.attackLabel)
-                        .font(.headline.weight(.semibold))
-                        .foregroundStyle(Palette.dusk)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 12)
-                        .frame(maxWidth: min(width - 40, 420))
-                        .background(
-                            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                .fill(Color.white.opacity(0.94))
-                                .shadow(color: Palette.pine.opacity(0.12), radius: 8, y: 3)
-                        )
-                }
-            }
-            .offset(y: model.hitPlayer ? 24 : (model.showExplosion ? -10 : 0))
-            .animation(.easeInOut(duration: 0.35), value: model.hitPlayer)
-            .animation(.easeInOut(duration: 0.35), value: model.showExplosion)
+            Text(model.attackLabel)
+                .font(.title.weight(.heavy))
+                .foregroundStyle(Palette.dusk)
+                .padding(.horizontal, 18)
+                .padding(.vertical, 12)
+                .background(
+                    Capsule(style: .continuous)
+                        .fill(Color.white.opacity(0.92))
+                        .shadow(color: Palette.pine.opacity(0.15), radius: 8, y: 3)
+                )
+                .offset(y: model.hitPlayer ? 24 : (model.showExplosion ? -10 : 0))
+                .animation(.easeInOut(duration: 0.35), value: model.hitPlayer)
+                .animation(.easeInOut(duration: 0.35), value: model.showExplosion)
         }
+    }
+
+    private func quizShell(width: CGFloat) -> some View {
+        Text(model.attackLabel)
+            .font(.headline.weight(.semibold))
+            .foregroundStyle(Palette.dusk)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
+            .frame(maxWidth: min(width - 48, 420))
+            .background(
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .fill(Color.white.opacity(0.96))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 18, style: .continuous)
+                            .strokeBorder(Color.orange.opacity(0.45), lineWidth: 2)
+                    )
+                    .shadow(color: Palette.pine.opacity(0.14), radius: 8, y: 3)
+            )
     }
 
     private var explosionBurst: some View {

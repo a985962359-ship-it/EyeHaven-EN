@@ -6,26 +6,30 @@ Playable mini-game on the Stories shelf. English UI only. Ages ~3–7. Does **no
 
 Stories tab → **Word Combat** card at the top of the shelf list → pick a mode.
 
-## Modes (shared arena)
-
-Both modes share the same battle layout: foe / pet at top, you (Guangguang) at bottom, HP bars, flying attack, three choices, merge/counter boom on a hit.
+## Modes
 
 ### 1. Word Parts
+
+Shared multi-round arena (5 HP each):
 
 1. A picture-book word is split into **two or three** pieces.
 2. The foe fires **one piece** toward you.
 3. You tap the matching piece from three options at the bottom.
 4. Correct: pieces fuse into the full word and **explode** — foe loses 1 HP.
 5. Wrong: the attack piece hits you — you lose 1 HP.
-6. First to empty the other’s bar wins (5 HP each).
+6. First to empty the other’s bar wins.
 
-### 2. Story Quiz
+### 2. Cat Quiz (Test)
 
-1. A cute **Story Pet** asks a fact from a Why / animals / body / space / safety book.
-2. Three answer choices (one correct).
-3. Correct: counter hit + boom — pet loses 1 HP.
-4. Wrong: the question hit lands on you.
-5. Same HP / boom framework as Word Parts.
+One-shot quiz fight with a timed shell:
+
+1. **Curious Cat** fires a **question shell** that slowly flies toward you (**about 10 seconds** to impact).
+2. Three answer choices appear; you may tap **once**.
+3. **Correct** before impact: the shell **bounces back** to the cat → **BOOM** → you win.
+4. **Wrong** or **timeout**: the shell hits you → you lose.
+5. Play again / Modes from the result card.
+
+Countdown chip shows seconds left until impact.
 
 ## Word & question sources
 
@@ -51,7 +55,7 @@ Curated tables live in `EyeHaven/WordPartCombatContent.swift`.
 | File | Role |
 |---|---|
 | `EyeHaven/WordPartCombatContent.swift` | Word splits + quiz prompts + story citations |
-| `EyeHaven/WordPartCombatGameView.swift` | Hub + shared combat arena |
+| `EyeHaven/WordPartCombatGameView.swift` | Hub + Word Parts / Cat Quiz arena |
 | `EyeHaven/TipsView.swift` | Stories-shelf entry card only |
 
 ## Free forever
