@@ -120,6 +120,21 @@ struct TipsView: View {
             .padding(.bottom, 2)
 
             NavigationLink {
+                ForestAdventureDemoView()
+            } label: {
+                bookCard(
+                    badge: "Play",
+                    title: "Forest Adventure",
+                    meta: "Demo · ages ~3–7",
+                    line: "One forest map: beat slimes, wear gear, learn Meteor from Guangguang, face the dragon.",
+                    coverImage: nil,
+                    coverTitle: nil
+                )
+            }
+            .buttonStyle(ShelfCardButtonStyle())
+            .accessibilityHint("Open Forest Adventure demo")
+
+            NavigationLink {
                 WordPartCombatHubView()
             } label: {
                 bookCard(
