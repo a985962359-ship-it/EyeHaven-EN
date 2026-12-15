@@ -19,6 +19,8 @@
 		A1000000000000000000004A /* BedtimeAudioManifest.json in Resources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000004B /* BedtimeAudioManifest.json */; };
 		A100000000000000000000A6 /* BedtimeAudioManifest.en.json in Resources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000A5 /* BedtimeAudioManifest.en.json */; };
 		A10000000000000000000048 /* BedtimeComics in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000049 /* BedtimeComics */; };
+		A100000000000000000000D1 /* ForestAdventureArt in Resources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000D0 /* ForestAdventureArt */; };
+		A100000000000000000000D3 /* ForestAdventureDemoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000D2 /* ForestAdventureDemoView.swift */; };
 		A1000000000000000000004C /* BedtimeRemoteAudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000004D /* BedtimeRemoteAudio.swift */; };
 		A1000000000000000000004E /* BedtimeContentCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000004F /* BedtimeContentCatalog.swift */; };
 		A1000000000000000000005A /* BedtimeContentCatalog.json in Resources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000005B /* BedtimeContentCatalog.json */; };
@@ -85,6 +87,8 @@
 		A1000000000000000000004F /* BedtimeContentCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BedtimeContentCatalog.swift; sourceTree = "<group>"; };
 		A1000000000000000000005B /* BedtimeContentCatalog.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = BedtimeContentCatalog.json; sourceTree = "<group>"; };
 		A10000000000000000000049 /* BedtimeComics */ = {isa = PBXFileReference; lastKnownFileType = folder; path = BedtimeComics; sourceTree = "<group>"; };
+		A100000000000000000000D0 /* ForestAdventureArt */ = {isa = PBXFileReference; lastKnownFileType = folder; path = ForestAdventureArt; sourceTree = "<group>"; };
+		A100000000000000000000D2 /* ForestAdventureDemoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForestAdventureDemoView.swift; sourceTree = "<group>"; };
 		A1000000000000000000006B /* MembershipStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MembershipStore.swift; sourceTree = "<group>"; };
 		A1000000000000000000006D /* MembershipPaywallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MembershipPaywallView.swift; sourceTree = "<group>"; };
 		A1000000000000000000006E /* Products.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = Products.storekit; sourceTree = "<group>"; };
@@ -159,9 +163,11 @@
 				A1000000000000000000009A /* ComicBubbleWords.en.json */,
 				A100000000000000000000C1 /* WordPartCombatContent.swift */,
 				A100000000000000000000C3 /* WordPartCombatGameView.swift */,
+				A100000000000000000000D2 /* ForestAdventureDemoView.swift */,
 				A1000000000000000000006E /* Products.storekit */,
 				A10000000000000000000047 /* BedtimeAudioBundle */,
 				A10000000000000000000049 /* BedtimeComics */,
+				A100000000000000000000D0 /* ForestAdventureArt */,
 				A10000000000000000000027 /* Assets.xcassets */,
 			);
 			path = EyeHaven;
@@ -242,6 +248,7 @@
 				A100000000000000000000A6 /* BedtimeAudioManifest.en.json in Resources */,
 				A10000000000000000000046 /* BedtimeAudioBundle in Resources */,
 				A10000000000000000000048 /* BedtimeComics in Resources */,
+				A100000000000000000000D1 /* ForestAdventureArt in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -286,6 +293,7 @@
 				A10000000000000000000099 /* ComicTapSentenceSpeak.swift in Sources */,
 				A100000000000000000000C0 /* WordPartCombatContent.swift in Sources */,
 				A100000000000000000000C2 /* WordPartCombatGameView.swift in Sources */,
+				A100000000000000000000D3 /* ForestAdventureDemoView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
